@@ -28,5 +28,6 @@ Lauren Landrum
 
 ##USER INSTRUCTIONS:
 1) Using prompts 1 and 2, add at least 5 or more loadouts (a mix of both custom and default is recommended)
-2) Once the desired number of loadouts have been entered, use either option 3 to select random loadouts of the ones created and compare them OR
+2) Using the next section of the menu prompts to add additional automatically generated and custom loadouts
+3) Once the desired number of loadouts have been entered, use either option 3 to select random loadouts of the ones created and compare them OR
     use option 4 to simply print the loadouts to the console and exit the program

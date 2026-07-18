@@ -29,37 +29,37 @@ class Modifier(Enum):
 #character loadout class
 class characterLoadOut:
     
-#constructor
+#constructor & overloaded operator methods
     def __init__(self, weapon = Weapon.DAGGER, armor = Armor.CLOTH, modifiers = []):
-        self.weapon = weapon
-        self.armor = armor
-        self.modifiers = modifiers
+        self.__weapon = weapon
+        self.__armor = armor
+        self.__modifiers = modifiers
 
     def __str__(self):
         modString = ""
-        for mod in self.modifiers:
+        for mod in self.getModifiers():
             modString += f"\t\t{mod.name}\n"
 
-        if len(self.modifiers) == 0:
+        if len(self.getModifiers()) == 0:
             return (
                 f"Loadout:\n"
-                f"\tWeapon:\t{self.weapon.name}\n"
-                f"\tArmor:\t{self.armor.name}\n"
+                f"\tWeapon:\t{self.getWeapon().name}\n"
+                f"\tArmor:\t{self.getArmor().name}\n"
                 f"\tModifiers:\n"
                 f"\t\tNone"
             )
         else:
             return (
                 f"Loadout:\n"
-                f"\tWeapon:\t{self.weapon.name}\n"
-                f"\tArmor:\t{self.armor.name}\n"
+                f"\tWeapon:\t{self.getWeapon().name}\n"
+                f"\tArmor:\t{self.getArmor().name}\n"
                 f"\tModifiers:\n"
                 f"{modString}"
             )
     def __eq__(self,other):
         if not isinstance(other, characterLoadOut):
             return False
-        return self.weapon == other.weapon and self.armor == other.armor and len(self.modifiers) == len(other.modifiers)
+        return self.getWeapon() == other.getWeapon() and self.getArmor() == other.getArmor() and len(self.getModifiers()) == len(other.getModifiers())
 
     def __lt__(self, other):
         if not isinstance(other, characterLoadOut):
@@ -67,8 +67,32 @@ class characterLoadOut:
         return self.ranking() < other.ranking()
 
     def ranking(self):
-        return (len(self.modifiers), self.weapon.value, self.armor.value)
+        return (len(self.getModifiers()), self.getWeapon().value, self.getArmor().value)
 
+#Getters and Setters    
+    def getWeapon(self):
+        return self.__weapon
+
+    
+    def setWeapon(self, value):
+        self.__weapon = value
+
+    
+    def getArmor(self):
+        return self.__armor
+
+    
+    def setArmor(self, armorValue):
+        self.__armor = armorValue
+
+    
+    def getModifiers(self):
+        return self.__modifiers
+
+    
+    def setModifiers(self, modifierValues):
+        self.__modifiers = modifierValues
+        
 #add item methods        
 def addWeapon(weapon):
     if weapon.upper() not in Weapon.__members__:
@@ -85,7 +109,7 @@ def addArmor(armor):
             displayArmorMenu()
             armor = input("Enter Desired Weapon: ")
     return Armor[armor.upper()]
-      
+          
 def addModifier(modifier,currentMods):
     while (modifier.upper() not in Modifier.__members__ or Modifier[modifier.upper()] in currentMods):
         print("Invalid or already selected Entry. Try Again")
@@ -93,34 +117,10 @@ def addModifier(modifier,currentMods):
         modifier = input("Enter Desired Modifier: ")
     return Modifier[modifier.upper()]
 
-#Menu Functions
-def displayMainMenu():
-    print("---Welcome to Character Loadout Creator---\n")
-    print("Enter 1 to create custom character loadout")
-    print("Enter 2 to create default character loadout")
-    print("Enter 3 to compare character loadouts")
-    print("Enter 4 to exit program and print saved loadouts\n")
-
-def displayWeaponMenu():
-    print("Choose a weapon: ")
-    for w in Weapon:
-        print(w.name)
-
-def displayArmorMenu():
-    print("Choose armor: ")
-    for a in Armor:
-        print(a.name)
-
-def displayModifierMenu(currentMods):
-    print("Available Modifiers: ")
-    for mod in Modifier:
-        if mod not in currentMods:
-            print(mod.name)
-
 #Loadout Generation Methods
 
 #User created custom Loadout
-def customLoadOut():
+def customLoadOut(obj):
     modifiers = []
     choice = ""
 
@@ -140,11 +140,15 @@ def customLoadOut():
             modifiers.append(addModifier(modChoice,modifiers))
         elif len(modifiers) < 1:
             print("No modfiers added")        
+
+    obj.setWeapon(weaponChoice)
+    obj.setArmor(armorChoice)
+    obj.setModifiers(modifiers)
     
-    return weaponChoice, armorChoice, modifiers
+    return obj        
 
 #auto generated custom loadouts
-def autoCustomLoadOut():
+def autoCustomLoadOut(obj):
     modifiers = []
     choice = 1
 
@@ -159,19 +163,22 @@ def autoCustomLoadOut():
                 modChoice = Modifier(random.randint(1,9))
         modifiers.append(modChoice)
         choice = random.randint(0,1)
-    
-    return weaponChoice, armorChoice, modifiers
 
+        obj.setWeapon(weaponChoice)
+        obj.setArmor(armorChoice)
+        obj.setModifiers(modifiers)
+        
+    return obj
 
-#sorting function for loadouts
+#sorting Method for loadouts
 def sortKey(objectList):
-    sortedLoadouts = sorted(objectList, key=lambda loadout: (len(loadout.modifiers),loadout.weapon.value,loadout.armor.value), reverse=True)
+    sortedLoadouts = sorted(objectList, key=lambda loadout: (len(loadout.getModifiers()),loadout.getWeapon().value,loadout.getArmor().value), reverse=True)
 
     return sortedLoadouts
 
 #comparison logic
 def compare(objectList):
-    checkPairNum = random.randint(1,len(objectList))
+    checkPairNum = random.randint(5,len(objectList))
     
     for i in range(checkPairNum):
         firstRandNum = random.randint(0,(len(objectList) - 1))
@@ -193,75 +200,89 @@ def compare(objectList):
         else:
             print(f"Loadout 1 is greater\n")
 
-#Main Program function
+#Menu Methods
+def displayMainMenu(gameloadouts):
+    if len(gameloadouts) == 0:
+        print("---Welcome to Character Loadout Creator---\n")
+        print("Enter 1 to start loadout creation")
+        print("Enter 2 to exit program\n")
+    else:
+        print("\n---Character Loadout Creator---\n")
+        print("Enter 1 to add custom character loadout to existing loadouts")
+        print("Enter 2 to add default character loadout to existing loadouts")
+        print("Enter 3 to compare character loadouts")
+        print("Enter 4 to exit program and print saved loadouts\n")
+
+def displayWeaponMenu():
+    print("Choose a weapon: ")
+    for w in Weapon:
+        print(w.name)
+
+def displayArmorMenu():
+    print("Choose armor: ")
+    for a in Armor:
+        print(a.name)
+
+def displayModifierMenu(currentMods):
+    print("Available Modifiers: ")
+    for mod in Modifier:
+        if mod not in currentMods:
+            print(mod.name)
+    
 def main():
     gameloadouts = []
     acceptableChoices = [1,2,3,4]
-       
+    numloadouts = random.randint(6,10)
+    randAuto = random.randint(1,(numloadouts - 1))
+
     while True:
-        displayMainMenu()
-        choice = int(input("Enter Choice: "))
-        if choice not in acceptableChoices:
-            while choice not in acceptableChoices:
-                print("Invalid Entry. Only enter numbers 1-4")
-                displayMainMenu()
-                choice = int(input("Enter Choice: "))
-                
-        #auto/custom loadout choice       
-        if choice == 1:
-            customChoice = int(input("Enter 1 for Auto Generated Loadouts and 2 for Custom: "))
-            
-            if customChoice != 1 and customChoice != 2:
-                while customChoice != 1 and customChoice != 2:
-                    print("Invalid Entry. Enter only 1 or 2!")
-                    customChoice = int(input("Enter 1 for Auto Generated Loadouts and 2 for Custom: "))
-                    
-            if customChoice == 1:
-                numLoadOuts = int(input("Enter number of desired auto generated character loadouts: "))
-                
-                for i in range(numLoadOuts):
-                    weapon, armor, modifiers = autoCustomLoadOut()
-                    gameloadouts.append(characterLoadOut(weapon, armor, modifiers))
-                print(f"{numLoadOuts} auto generated loadouts added to collection!\n")
+        if len(gameloadouts) == 0:
+            displayMainMenu(gameloadouts)
+            choice = int(input("Enter Choice: "))
+            if choice != 1 and choice != 2:
+                while choice != 1 and choice != 2:
+                    print("Invalid Entry. Only enter numbers 1 or 2")
+                    choice = int(input("Enter Choice: "))
+            if choice == 1:
+                for i in range(numloadouts):
+                    gameloadouts.append(characterLoadOut())
+                for j in range(randAuto):
+                    gameloadouts[j] = autoCustomLoadOut(gameloadouts[j])
+                print(f"{randAuto} auto generated custom loadouts added to the collection")
+                print(f"{len(gameloadouts) - randAuto} default loadouts added to the collection")
+                print("The current loadouts are the following: \n")
 
+                for a in range(numloadouts):
+                    print(gameloadouts[a])
             else:
-                numLoadOuts = int(input("Enter number of desired custom character loadouts: "))
-                
-                for i in range(numLoadOuts):
-                    weapon, armor, modifiers = customLoadOut()
-                    gameloadouts.append(characterLoadOut(weapon, armor, modifiers))
-                print(f"{numLoadOuts} custom loadouts added to collection!\n")
+                break
 
-        #Choice to generate default loadouts
-        elif choice == 2:
-            numLoadOuts = int(input("Enter number of desired default character loadouts: "))
-
-            for j in range(numLoadOuts):
+        else:
+            displayMainMenu(gameloadouts)
+            choice = int(input("Enter Choice: "))
+            if choice not in acceptableChoices:
+                while choice not in acceptableChoices:
+                    print("Invalid Entry. Only enter numbers 1-4")
+                    displayMainMenu()
+                    choice = int(input("Enter Choice: "))
+                    
+            if choice == 1:
+                gameloadouts.append(characterLoadOut())
+                gameloadouts[-1] = customLoadOut(gameloadouts[-1])
+                print("\nCustom loadout sucessfully added to collection!\n")
+            elif choice == 2:
                 gameloadouts.append(characterLoadOut())
 
-            print(f"{numLoadOuts} default loadouts added to collection!\n")
-
-        #choice to compare loadouts (will only execute if there are two or more loadouts)    
-        elif choice == 3:
-            if len(gameloadouts) == 0 or len(gameloadouts) < 2:
-                print("Zero loadouts to compare or loadouts less than 2. Enter Another Choice!")
-                continue
-            else:
-                compare(gameloadouts)
-
-        #choice to sort and print available loadouts
-        elif choice == 4:
-            sortedLoadouts = sortKey(gameloadouts)
-            for loadout in sortedLoadouts:
-                print(loadout)
+                print("\nDefault loadout sucessfully added to collection!\n")
                 
-            break
-    
-        
-#Running main function
-main()
+            elif choice == 3:
+                compare(gameloadouts)     
+            elif choice == 4:
+                sortedLoadouts = sortKey(gameloadouts)
+                for loadout in sortedLoadouts:
+                    print(loadout)
+                    
+                break
+            
 
-        
-        
-    
-    
+main()
