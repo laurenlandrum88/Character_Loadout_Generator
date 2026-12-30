@@ -46,7 +46,7 @@ Lauren Landrum
 ---
 
 ## INSTALLATION:
-1. Clone the Repository
+1. Clone the repository
 1. Navigate to project directory
 1. Install or configure a Python-compatible IDE such as VSCode, PyCharm, etc.
 1. Open the python project file "character_loadout_generator.py" within compatible IDE
@@ -62,7 +62,7 @@ Lauren Landrum
 ---
 
 ## TECHNICAL CONCEPTS DEMONSTRATED:
-* Object-Oriented Programming: Implemented custom classes and encapsulation methods to protect data and to create the linked list behavior to store the weapon, armor type, and number of modifiers for each respective character load-out generated as a node in the linked list
+* Object-Oriented Programming: Implemented custom classes and encapsulation methods to protect data and to create and store the weapon, armor type, and number of modifiers for each respective character load-out generated
 * Operator Overloading: Utilized operator overloading to create custom sorting algorithm for organizing the character load-outs based on Enum values of load-out assets and number of modifiers
 * Enums: Created and iterated through enum lists to create a method that auto creates load-outs on command from the project menu
 
